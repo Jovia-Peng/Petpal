@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import robotAvatar from "@/assets/images/7f6d5c6166c8caaabd61f0b0d91f72333269d9e0.png";
 import userAvatar from "@/assets/images/common-avatar.svg";
 import "@/styles/paipai.css";
+import { goBackSmart } from "@/utils/backNav";
 
 type Msg = {
   role: "ai" | "user";
@@ -71,7 +72,7 @@ export default function PaipaiShell() {
     <div className="paipai-stage">
       <div className="paipai-canvas">
         <header className="pp-topbar">
-          <button className="pp-back" onClick={() => navigate("/")} aria-label="返回">
+          <button className="pp-back" onClick={() => goBackSmart(navigate, "/")} aria-label="返回">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M15 18l-6-6 6-6" />
             </svg>

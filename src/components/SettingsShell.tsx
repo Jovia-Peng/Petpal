@@ -13,6 +13,7 @@ import book from "@/assets/images/mine/set-book.png";
 import help from "@/assets/images/mine/set-help.png";
 import shield from "@/assets/images/mine/set-shield.png";
 import cube from "@/assets/images/mine/set-cube.png";
+import { goBackSmart } from "@/utils/backNav";
 
 type ToggleKey = "healthReminder" | "exoticAlert" | "communityInteract";
 
@@ -79,8 +80,7 @@ export default function SettingsShell() {
 
   // 返回兜底：有来源页用来源页，无历史记录时固定回我的页
   const goBack = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(from || "/mine");
+    goBackSmart(navigate, "/mine");
   };
 
   const togglePref = (key: ToggleKey) => {

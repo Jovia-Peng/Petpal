@@ -9,6 +9,7 @@ import { RESCUE_BASES } from "@/utils/serviceData";
 
 import pin from "@/assets/images/service/sv-pin.png";
 import clock from "@/assets/images/service/sv-clock.png";
+import { goBackSmart } from "@/utils/backNav";
 
 const ACTIVITIES = [
   { key: "volunteer", label: "报名志愿者", desc: "周末探访 / 喂食 / 清洁 / 陪护" },
@@ -25,8 +26,7 @@ export default function RescueBaseShell() {
   const [joined, setJoined] = useState<string | null>(null);
 
   const goBack = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(from || "/service");
+    goBackSmart(navigate, "/service");
   };
 
   // 参数缺失或匹配不到：空态 + 返回入口

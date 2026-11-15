@@ -8,6 +8,7 @@ import {
   PET_SWITCH_EVENT,
 } from "@/utils/petStore";
 import { recordMetricChanges } from "@/utils/healthStore";
+import { goBackSmart } from "@/utils/backNav";
 
 // 健康指标独立管理页（从健康档案「记录」tab 顶部入口进入）
 export default function HealthMetricsShell() {
@@ -61,7 +62,7 @@ export default function HealthMetricsShell() {
     <div className="ar-stage">
       <div className="ar-canvas">
         <header className="ar-topbar">
-          <button className="ar-back" onClick={() => navigate(-1)} aria-label="返回">
+          <button className="ar-back" onClick={() => goBackSmart(navigate, "/archive")} aria-label="返回">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M15 18l-6-6 6-6" />
             </svg>

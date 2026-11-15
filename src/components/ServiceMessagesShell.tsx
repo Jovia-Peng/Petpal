@@ -1,6 +1,7 @@
 import { useNavigate, useLocation } from "react-router";
 import "./../styles/messages.css";
 import { getSvcChats } from "@/utils/serviceStore";
+import { goBackSmart } from "@/utils/backNav";
 
 // 服务消息：服务在线咨询的集中管理页（类似抖音「购物消息」）
 // 从消息页「服务消息」入口进入，列出所有咨询会话，点击进入对应聊天
@@ -11,8 +12,7 @@ export default function ServiceMessagesShell() {
 
   // 返回兜底：有来源页用来源页，无历史记录时固定回消息页
   const goBack = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(from || "/mine/messages");
+    goBackSmart(navigate, "/mine/messages");
   };
 
   return (

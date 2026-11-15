@@ -3,6 +3,7 @@ import { useNavigate, useParams, useLocation } from "react-router";
 import "@/styles/reminder-manage.css";
 import { getStatusDefs, setStatus } from "@/utils/statusStore";
 import { getCurrentPet } from "@/utils/petStore";
+import { goBackSmart } from "@/utils/backNav";
 
 export default function StatusLogShell() {
   const navigate = useNavigate();
@@ -19,8 +20,7 @@ export default function StatusLogShell() {
 
   // 返回：优先来源页 state.from，无历史/深链进入时兜底健康档案
   const goBack = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(typeof from === "string" && from ? from : "/archive");
+    goBackSmart(navigate, "/archive");
   };
 
   // 非法 type：不写入任意 key，展示兜底空态 + 返回入口

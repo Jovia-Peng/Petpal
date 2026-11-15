@@ -4,6 +4,7 @@ import "@/styles/service.css";
 import "@/styles/simple.css";
 import "@/styles/profile-edit.css";
 import { getCurrentUser, updateProfile, DEFAULT_AVATAR } from "@/utils/userStore";
+import { goBackSmart } from "@/utils/backNav";
 
 const BIO_MAX = 160;
 // 最近用过的头像：按账号隔离（每个账号只能看到自己用过的头像，不会串到别人的）
@@ -64,8 +65,7 @@ export default function ProfileEditShell() {
 
   // 返回兜底：有来源页用来源页，无历史记录时固定回我的页
   const goBack = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(from || "/mine");
+    goBackSmart(navigate, "/mine");
   };
 
   // 上传头像 → 压缩(限长边360px/JPEG 0.82) → base64，避免 localStorage 超配额（与注册页/宠物编辑同一模式）

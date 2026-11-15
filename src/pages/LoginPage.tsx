@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import ThirdPartyLogin from '../components/login/ThirdPartyLogin'
-import { loginUser, isLoggedIn } from '../utils/userStore'
+import { loginUserAsync, isLoggedIn } from '../utils/userStore'
 import {
   ChevronDownIcon,
   EyeIcon,
@@ -11,7 +11,7 @@ import {
 } from '../components/login/Icons'
 
 // PetPal 登录页（绿色主题，按设计截图还原）
-// 结构：Logo(图标+字标) → 标题「现在登录」→ 副标题 → 账号框 → 密码框(忘了?)
+// 结构：状态栏 → Logo(图标+字标) → 标题「现在登录」→ 副标题 → 账号框 → 密码框(忘了?)
 //       → 登录胶囊按钮 → 微信/QQ 通栏 → 注册入口；校验通过后进入首页
 export default function LoginPage() {
   const navigate = useNavigate()
@@ -32,9 +32,9 @@ export default function LoginPage() {
   // 登录成功后的跳转目标：默认回首页，带 redirect 则回来源页
   const redirectTo = params.get('redirect') || '/'
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const res = loginUser(account, password)
+    const res = await loginUserAsync(account, password)
     if (!res.ok) {
       setError(res.error || '登录失败，请重试')
       return

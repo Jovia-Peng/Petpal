@@ -12,6 +12,7 @@ import star from "@/assets/images/service/sv-star-line.png";
 import starFilled from "@/assets/images/service/sv-star-fill.png";
 import reviewAvatar from "@/assets/images/service/sv-review-avatar.jpg";
 import { getFavs, toggleFav, addSvcChat } from "@/utils/serviceStore";
+import { goBackSmart } from "@/utils/backNav";
 
 // 服务商在 NEARBY 中的稳定名称（收藏/咨询以名称为 id，与服务详情页口径一致）
 const PROVIDER_NAME = "丽丽";
@@ -27,8 +28,7 @@ export default function ProviderShell() {
   const [fav, setFav] = useState(() => !!getFavs()[PROVIDER_NAME]);
 
   const goBack = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(from || "/service");
+    goBackSmart(navigate, "/service");
   };
 
   const handleFav = () => {

@@ -6,6 +6,7 @@ import ScienceHomeEntry from "@/components/ScienceHomeEntry";
 import BottomNav from "@/components/BottomNav";
 import { CATEGORIES, ARTICLES } from "@/utils/scienceData";
 import "@/styles/science.css";
+import { goBackSmart } from "@/utils/backNav";
 
 // 文章与分类标签的对应关系（scienceData 不维护分类字段，这里按文章内容映射，
 // 后续迁移到后端时可改为文章自带 categoryIds 字段）
@@ -39,7 +40,7 @@ export default function ScienceShell() {
     <div className="ss-stage">
       <div className="ss-canvas">
         <header className="ss-topbar">
-          <button className="ss-back" onClick={() => navigate(-1)} aria-label="返回">
+          <button className="ss-back" onClick={() => goBackSmart(navigate, "/")} aria-label="返回">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M15 18l-6-6 6-6" />
             </svg>

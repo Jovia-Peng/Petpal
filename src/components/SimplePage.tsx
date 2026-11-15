@@ -2,6 +2,7 @@ import { useNavigate, useLocation } from "react-router";
 import "@/styles/service.css";
 import "@/styles/simple.css";
 import { logoutUser, getCurrentUser } from "@/utils/userStore";
+import { goBackSmart } from "@/utils/backNav";
 
 type Type =
   | "messages"
@@ -49,8 +50,7 @@ export default function SimplePage({ type }: { type: Type }) {
 
   // 返回兜底：有来源页用来源页，无历史记录时固定上级页
   const goBack = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(from || backPath);
+    goBackSmart(navigate, "/");
   };
 
   const rows: Row[] = (() => {

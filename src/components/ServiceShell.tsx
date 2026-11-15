@@ -11,6 +11,7 @@ import {
   type MerchantProfile,
 } from "@/utils/roleStore";
 import { getCart, addToCart, cartCount } from "@/utils/cartStore";
+import { listProducts } from "@/utils/productStore";
 import cartIcon from "@/assets/images/mall/cart-empty.png";
 import {
   SUB_TABS,
@@ -19,7 +20,6 @@ import {
   FILTERS,
   NEARBY,
   PLACES,
-  MALL_ITEMS,
   ADOPT_TABS,
   ADOPT_FILTERS,
   ADOPT_LIST,
@@ -141,6 +141,14 @@ function Card({
   );
 }
 
+/** 商品推荐数据：官方优选全部 + 认证商家在售商品（最多 4 件） */
+function loadMallItems() {
+  const list = listProducts();
+  const official = list.filter((p) => p.source === "official");
+  const merchant = list.filter((p) => p.source === "merchant").slice(0, 4);
+  return [...merchant, ...official];
+}
+
 export default function ServiceShell() {
   const [sub, setSub] = useState("服务");
   const [filter, setFilter] = useState("全部");
@@ -148,6 +156,8 @@ export default function ServiceShell() {
   const [adoptFilter, setAdoptFilter] = useState("全部");
   const [favs, setFavs] = useState<Record<string, boolean>>(() => getFavs());
   const [cartN, setCartN] = useState<number>(() => cartCount());
+  // 商品推荐：统一从商品库读（官方优选在前，认证商家在售商品随后，商家商品最多 4 件避免刷屏）
+  const [mallItems, setMallItems] = useState(() => loadMallItems());
   // 认证商家（商家中心发布后自动出现在这里，可按经营类目筛选）
   const [merchants, setMerchants] = useState<
     Array<{ account: string; profile: MerchantProfile; productCount: number; cover: string }>
@@ -155,7 +165,10 @@ export default function ServiceShell() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const refresh = () => setMerchants(getVerifiedMerchants());
+    const refresh = () => {
+      setMerchants(getVerifiedMerchants());
+      setMallItems(loadMallItems());
+    };
     window.addEventListener(ROLE_UPDATE_EVENT, refresh);
     window.addEventListener(SHOP_UPDATE_EVENT, refresh);
     window.addEventListener("storage", refresh);
@@ -477,21 +490,21 @@ export default function ServiceShell() {
             {/* 商品推荐标题 */}
             <h2 className="sv-section-title sv-mall-head">商品推荐</h2>
 
-            {/* 商品网格 2 列 */}
+            {/* 商品网格 2 列：官方优选 + 认证商家在售商品（统一从商品库读） */}
             <div className="sv-mall-grid">
-              {MALL_ITEMS.map((p) => (
+              {mallItems.map((p) => (
                 <article
                   className="sv-product"
-                  key={p.title}
-                  onClick={() => navigate("/mall/product?title=" + encodeURIComponent(p.title))}
+                  key={p.id}
+                  onClick={() => navigate("/mall/product?id=" + encodeURIComponent(p.id))}
                   style={{ cursor: "pointer" }}
                 >
                   <img className="sv-product-img" src={p.img} alt={p.title} />
                   <div className="sv-product-info">
                     <p className="sv-product-title">{p.title}</p>
                     <div className="sv-product-row">
-                      <p className="sv-product-price">{p.price}</p>
-                      <p className="sv-product-sales">{p.sales}</p>
+                      <p className="sv-product-price">{p.priceText}</p>
+                      <p className="sv-product-sales">{p.source === "official" ? p.desc : p.shopName}</p>
                     </div>
                   </div>
                 </article>

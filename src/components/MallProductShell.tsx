@@ -1,29 +1,30 @@
-// 商品详情页：/mall/product?title=xxx
+// 商品详情页：/mall/product?id=xxx 或 ?title=xxx（数据统一从 productStore 取）
 import { useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
-import { MALL_ITEMS } from "@/utils/serviceData";
+import { getProduct, listProducts } from "@/utils/productStore";
 import { addToCart, cartCount } from "@/utils/cartStore";
 import cartIcon from "@/assets/images/mall/cart-empty.png";
 import "@/styles/service.css";
 import "@/styles/orders.css";
+import { goBackSmart } from "@/utils/backNav";
 
 export default function MallProductShell() {
   const navigate = useNavigate();
   const location = useLocation();
   const [params] = useSearchParams();
-  const title = params.get("title") || "";
+  const key = params.get("id") || params.get("title") || "";
   // 匹配不到时不再回退首条商品，渲染“商品不存在”空态
-  const item = MALL_ITEMS.find((x) => x.title === title);
-  const priceNum = item
-    ? parseFloat(String(item.price).replace(/[^\d.]/g, "")) || 0
-    : 0;
+  const item = getProduct(key);
+  // 顶部大图：优先商品自带图，没有就用同类在售商品图兜底
+  const cover = item?.img || listProducts().find((p) => p.img)?.img || "";
+  const priceNum = item?.priceNum || 0;
   const [added, setAdded] = useState(false);
   const [cartN, setCartN] = useState(cartCount());
 
+
   // 返回：优先来源页 state.from，无历史/深链进入时兜底商城
   const back = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(typeof from === "string" && from ? from : "/service?sub=商城");
+    goBackSmart(navigate, "/service?sub=商城");
   };
 
   const handleAdd = () => {
@@ -38,7 +39,6 @@ export default function MallProductShell() {
     setAdded(true);
     setTimeout(() => setAdded(false), 1500);
   };
-
   // 立即购买：加入购物车后直接进入购物车页确认步骤（复用同一结算流程）
   const handleBuyNow = () => {
     if (!item) return;
@@ -102,7 +102,7 @@ export default function MallProductShell() {
 
         <div className="pdp-content">
           {/* 大图 */}
-          <img className="pdp-img" src={item.img} alt={item.title} />
+          <img className="pdp-img" src={cover} alt={item.title} />
 
           <div className="pdp-body">
             {/* 绿色适配标签 */}
@@ -114,8 +114,10 @@ export default function MallProductShell() {
             </span>
 
             <h2 className="pdp-name">{item.title}</h2>
-            <p className="pdp-desc">{item.sales} · 品质优选，毛孩子放心用</p>
-            <p className="pdp-price">{item.price}</p>
+            <p className="pdp-desc">
+              {item.desc ? item.desc + " · " : ""}品质优选，毛孩子放心用
+            </p>
+            <p className="pdp-price">{item.priceText}</p>
 
             {/* 三宫格服务承诺 */}
             <div className="pdp-promise">

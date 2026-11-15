@@ -2,6 +2,7 @@
 // 只展示「我收藏的」该分类下的服务/场所/领养动物。
 import { useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
+import { goBackSmart } from "@/utils/backNav";
 import svStarLine from "@/assets/images/service/sv-star-line.png";
 import svPin from "@/assets/images/service/sv-pin.png";
 import BottomNav from "@/components/BottomNav";
@@ -17,14 +18,9 @@ import {
 import { getFavs, toggleFav } from "@/utils/serviceStore";
 import "@/styles/service.css";
 
-// 返回兜底：优先返回来源页，无历史记录时回到服务主页（不回退到首条数据）
+// 返回：优先回到用户实际来过的上一页，深链进入时才用兜底路由
 function useGoBack(navigate: ReturnType<typeof useNavigate>, fallback: string) {
-  const location = useLocation();
-  return () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    if (from) navigate(from);
-    else navigate(fallback);
-  };
+  return () => goBackSmart(navigate, fallback);
 }
 
 // 分类名 → 过滤标签（与 NEARBY.cats 对应）

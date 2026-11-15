@@ -8,6 +8,7 @@ import BottomNav from "@/components/BottomNav";
 import { NEARBY, PLACES, ADOPT_LIST, type SvcCard, type AdoptPet } from "@/utils/serviceData";
 import { getFavs, toggleFav } from "@/utils/serviceStore";
 import "@/styles/service.css";
+import { goBackSmart } from "@/utils/backNav";
 
 export default function ServiceFavoritesShell() {
   const navigate = useNavigate();
@@ -15,8 +16,7 @@ export default function ServiceFavoritesShell() {
   const [favs, setFavs] = useState<Record<string, boolean>>(() => getFavs());
 
   const goBack = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(from || "/service");
+    goBackSmart(navigate, "/service");
   };
 
   const onToggleFav = (id: string) => {

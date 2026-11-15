@@ -9,6 +9,7 @@ import { publishRescueRequest, getRescueRequests } from "@/utils/rescueStore";
 
 import svHelpQuestion from "@/assets/images/service/sv-help-question.png";
 import svShield from "@/assets/images/service/sv-shield.png";
+import { goBackSmart } from "@/utils/backNav";
 
 const SPECIES = ["猫", "犬", "异宠", "其他"];
 
@@ -28,8 +29,7 @@ export default function RescuePublishShell() {
   const requests = getRescueRequests();
 
   const goBack = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(from || "/service/rescue");
+    goBackSmart(navigate, "/service/rescue");
   };
 
   const validate = () => {
@@ -60,7 +60,7 @@ export default function RescuePublishShell() {
       <div className="sv-stage">
         <div className="sv-canvas pv-canvas rsb-canvas">
           <header className="pv-head pv-head-center">
-            <button className="pv-back" onClick={() => navigate("/service/rescue")} aria-label="返回">
+            <button className="pv-back" onClick={() => goBackSmart(navigate, "/service/rescue")} aria-label="返回">
               <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M15 6l-6 6 6 6" />
               </svg>

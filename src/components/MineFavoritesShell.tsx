@@ -18,6 +18,7 @@ import { getInteractions, getPostId } from "@/utils/communityStore";
 import { getAllPosts } from "@/utils/publishStore";
 import { ALL_POSTS, type Post } from "@/utils/communityData";
 import "@/styles/service.css";
+import { goBackSmart } from "@/utils/backNav";
 
 export default function MineFavoritesShell() {
   const navigate = useNavigate();
@@ -38,8 +39,7 @@ export default function MineFavoritesShell() {
 
   // 返回兜底：有来源页用来源页，无历史记录时固定回我的页
   const goBack = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(from || "/mine");
+    goBackSmart(navigate, "/mine");
   };
 
   const exotic = FAV_CATEGORIES.filter((c) => c.group === "异宠专科");

@@ -17,7 +17,9 @@
   display: flex;
   flex-direction: column;
   background: linear-gradient(180deg, #d8f5b6 0%, #eefbd8 12%, #fbfff6 40%);
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
   padding: 14px 14px 0;
   box-sizing: border-box;
 }
@@ -1338,7 +1340,7 @@
 }
 
 /* ===== 商品详情页 ===== */
-.pdp-canvas{background:#f4f9f4;min-height:100vh;overflow:hidden;}
+.pdp-canvas{background:#f4f9f4;min-height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
 .pdp-head{
   display:flex;align-items:center;justify-content:space-between;
   padding:14px 16px;
@@ -1563,7 +1565,7 @@
 .rsb-canvas .rsb-success{min-height:70vh;justify-content:center;}
 
 /* ===== 服务页搜索页 ===== */
-.svs-canvas{background:#fff;overflow:hidden;}
+.svs-canvas{background:#fff;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
 .svs-head{
   display:flex;align-items:center;gap:8px;
   padding:14px 12px 10px;

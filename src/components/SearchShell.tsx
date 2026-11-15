@@ -7,10 +7,11 @@ import {
   EXOTIC_GRID,
   QUICK_GRID,
   NEARBY,
-  MALL_ITEMS,
   ADOPT_LIST,
   RESCUE_BASES,
 } from "@/utils/serviceData";
+import { listProducts } from "@/utils/productStore";
+import { goBackSmart } from "@/utils/backNav";
 
 const HOT_KEYS: Record<string, string[]> = {
   服务: ["异宠专科", "医院", "上门照护", "寄养"],
@@ -37,8 +38,7 @@ export default function SearchShell() {
 
   // 返回兜底：优先来源页，无历史记录时回到服务主页
   const goBack = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(from || "/service");
+    goBackSmart(navigate, "/service");
   };
 
   const q = kw.trim();
@@ -54,7 +54,7 @@ export default function SearchShell() {
       match(c.name, c.desc)
     );
     const nearby = NEARBY.filter((c) => match(c.name, ...c.tags, c.desc, c.skill));
-    const goods = MALL_ITEMS.filter((p) => match(p.title));
+    const goods = listProducts().filter((p) => match(p.title, p.category, p.desc, p.shopName));
     const pets = ADOPT_LIST.filter((p) => match(p.name, p.breed, p.desc));
     const bases = RESCUE_BASES.filter((b) => match(b.name, b.desc, b.species, b.services));
 
@@ -164,11 +164,11 @@ export default function SearchShell() {
                 <>
                   <p className="svs-group">商品（{results.goods.length}）</p>
                   {results.goods.map((p) => (
-                    <button key={p.title} className="svs-row" onClick={() => navigate("/mall/product?title=" + encodeURIComponent(p.title))}>
+                    <button key={p.id} className="svs-row" onClick={() => navigate("/mall/product?id=" + encodeURIComponent(p.id))}>
                       <img className="svs-thumb" src={p.img} alt={p.title} />
                       <span className="svs-main">
                         <span className="svs-name">{p.title}</span>
-                        <span className="svs-desc">{p.sales} · {p.price}</span>
+                        <span className="svs-desc">{(p.source === "official" ? p.desc : p.shopName) || "在售"} · {p.priceText}</span>
                       </span>
                       <span className="svs-arrow">›</span>
                     </button>

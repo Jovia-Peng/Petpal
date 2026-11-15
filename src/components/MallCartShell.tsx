@@ -19,6 +19,7 @@ import {
 import cartEmptyIcon from "@/assets/images/mall/cart-empty.png";
 import "@/styles/service.css";
 import "@/styles/orders.css";
+import { goBackSmart } from "@/utils/backNav";
 
 export default function MallCartShell() {
   const navigate = useNavigate();
@@ -61,8 +62,7 @@ export default function MallCartShell() {
 
   // 返回：优先来源页 state.from，无历史/深链进入时兜底商城
   const back = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(typeof from === "string" && from ? from : "/service?sub=商城");
+    goBackSmart(navigate, "/service?sub=商城");
   };
 
   const toggleAll = () => {

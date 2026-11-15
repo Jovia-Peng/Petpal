@@ -4,6 +4,9 @@
 // petpal_auth       兼容旧登录标记 '1'
 // 注意：仅使用 JSON 可序列化字段（字符串/布尔/数字），不写入 Date 对象。
 
+import { REMOTE_ENABLED } from "../lib/supabase";
+import { remoteSignIn, remoteSignUp, remoteUpsertProfile } from "./authRemote";
+
 // 可迁移的个人资料扩展字段（后端 user 表可直接对应列）
 export type ProfileExtra = {
   phone?: string;
@@ -156,6 +159,93 @@ export function loginUser(
   const current = toCurrentUser(user);
   writeAuth(current);
   return { ok: true, user: current };
+}
+
+/* ---------------- 云端登录（配置了 Supabase 才生效） ---------------- */
+
+/**
+ * 注册（异步版）：配了 Supabase 就先建云端账号，再把资料写进 users 表；
+ * 未配置 .env 时自动退回本地注册，页面调用方式不变。
+ */
+export async function registerUserAsync(input: {
+  account: string;
+  password: string;
+  nickname: string;
+  avatar?: string;
+}): Promise<{ ok: boolean; error?: string; user?: CurrentUser }> {
+  if (!REMOTE_ENABLED) return registerUser(input);
+
+  const res = await remoteSignUp(input);
+  if (res.disabled) return registerUser(input);
+  if (!res.ok) return { ok: false, error: res.error };
+
+  const users = readUsers();
+  if (!users.some((u) => u.account === input.account.trim())) {
+    users.push({
+      account: input.account.trim(),
+      password: "", // 密码只存 Supabase Auth，本地不留明文
+      nickname: input.nickname,
+      avatar: input.avatar || DEFAULT_AVATAR,
+      createdAt: Date.now(),
+    });
+    saveUsers(users);
+  }
+  const current: CurrentUser = {
+    account: input.account.trim(),
+    nickname: input.nickname,
+    avatar: input.avatar || DEFAULT_AVATAR,
+  };
+  writeAuth(current);
+  void remoteUpsertProfile({ ...current, avatar: current.avatar });
+  return { ok: true, user: current };
+}
+
+/**
+ * 登录（异步版）：优先云端校验；云端失败时回落本地账号（迁移期的老账号仍能登）。
+ */
+export async function loginUserAsync(
+  account: string,
+  password: string
+): Promise<{ ok: boolean; error?: string; user?: CurrentUser }> {
+  if (!REMOTE_ENABLED) return loginUser(account, password);
+
+  const res = await remoteSignIn(account, password);
+  if (res.disabled) return loginUser(account, password);
+
+  if (res.ok && res.user) {
+    const acc = account.trim();
+    const users = readUsers();
+    const idx = users.findIndex((u) => u.account === acc);
+    if (idx < 0) {
+      users.push({
+        account: acc,
+        password: "",
+        nickname: res.user.nickname,
+        avatar: res.user.avatar || DEFAULT_AVATAR,
+        createdAt: Date.now(),
+      });
+    } else {
+      users[idx] = {
+        ...users[idx],
+        nickname: res.user.nickname || users[idx].nickname,
+        avatar: res.user.avatar || users[idx].avatar,
+      };
+    }
+    saveUsers(users);
+
+    const current: CurrentUser = {
+      account: acc,
+      nickname: res.user.nickname,
+      avatar: res.user.avatar || DEFAULT_AVATAR,
+    };
+    writeAuth(current);
+    void remoteUpsertProfile({ ...current, avatar: current.avatar });
+    return { ok: true, user: current };
+  }
+
+  const local = loginUser(account, password);
+  if (local.ok) return local;
+  return { ok: false, error: res.error || local.error };
 }
 
 // 更新当前登录用户的资料（昵称/头像/性别/生日/城市/简介/手机号）。

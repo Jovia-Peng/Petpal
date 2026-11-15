@@ -5,6 +5,7 @@ import "@/styles/service.css";
 import "@/styles/provider.css";
 import "@/styles/merchant.css";
 import { getRoles, getShopProducts } from "@/utils/roleStore";
+import { goBackSmart } from "@/utils/backNav";
 
 export default function ShopShell() {
   const [params] = useSearchParams();
@@ -15,8 +16,7 @@ export default function ShopShell() {
   const location = useLocation();
 
   const goBack = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(from || "/mine/merchant");
+    goBackSmart(navigate, "/mine/merchant");
   };
 
   if (!merchant || merchant.status !== "approved") {

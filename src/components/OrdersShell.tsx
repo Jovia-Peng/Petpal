@@ -14,6 +14,7 @@ import iconReceive from "@/assets/images/mine/ord-receive.png";
 import iconReview from "@/assets/images/mine/ord-review.png";
 import iconAfter from "@/assets/images/mine/ord-after.png";
 import iconSearch from "@/assets/images/mine/ord-search.png";
+import { goBackSmart } from "@/utils/backNav";
 
 const TABS = [
   { icon: iconAll, label: "我的订单", statusFilter: null },
@@ -138,8 +139,7 @@ export default function OrdersShell() {
 
   // 返回：优先来源页 state.from，无历史/深链进入时兜底“我的”
   const back = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(typeof from === "string" && from ? from : "/mine");
+    goBackSmart(navigate, "/mine");
   };
   // 支持 ?tab= 定位到对应状态（我的订单/待支付/待发货/待收货/评价/售后）
   const initialTab = Math.max(

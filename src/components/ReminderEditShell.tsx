@@ -23,6 +23,7 @@ import iconMedicine from "@/assets/images/mine/reminder-medicine.png";
 import iconUvb from "@/assets/images/mine/reminder-uvb.png";
 import iconCheckup from "@/assets/images/mine/reminder-checkup.png";
 import iconPhoto from "@/assets/images/mine/reminder-photo.png";
+import { goBackSmart } from "@/utils/backNav";
 
 const PRESET_MAP: Record<number, { icon: string; title: string; desc: string }> = {
   1: { icon: iconWater, title: "更换饮用水", desc: "今天 09:00・清洗水碗" },
@@ -74,8 +75,7 @@ export default function ReminderEditShell() {
 
   // 返回：优先来源页 state.from，无历史/深链进入时兜底提醒管理页
   const goBack = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(typeof from === "string" && from ? from : `/reminders?pet=${pet}`);
+    goBackSmart(navigate, "/reminders");
   };
 
   const save = () => {

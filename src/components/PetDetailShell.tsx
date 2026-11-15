@@ -13,6 +13,7 @@ import female from "@/assets/images/service/sv-female.png";
 import male from "@/assets/images/service/sv-male.png";
 import pin from "@/assets/images/service/sv-pin.png";
 import star from "@/assets/images/service/sv-star-line.png";
+import { goBackSmart } from "@/utils/backNav";
 
 export default function PetDetailShell() {
   const navigate = useNavigate();
@@ -25,8 +26,7 @@ export default function PetDetailShell() {
   const toastTimer = useRef<number | undefined>(undefined);
 
   const goBack = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(from || "/service/rescue");
+    goBackSmart(navigate, "/service/rescue");
   };
 
   const showToast = (t: string) => {

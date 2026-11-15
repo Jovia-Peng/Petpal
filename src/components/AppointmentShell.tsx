@@ -4,6 +4,7 @@ import { NEARBY, PLACES, type SvcCard } from "@/utils/serviceData";
 import { getPets, getCurrentPet } from "@/utils/petStore";
 import { addServiceOrder } from "@/utils/orderStore";
 import "@/styles/service.css";
+import { goBackSmart } from "@/utils/backNav";
 
 // 预约服务三步流程：宠物与套餐 → 时间与医生 → 确认订单
 // 入口：服务详情页"立即预约" → /service/appointment?name=<机构>&project=<项目>
@@ -58,8 +59,7 @@ export default function AppointmentShell() {
   const pet = pets.find((x) => x.id === petId);
 
   const goBack = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(from || "/service");
+    goBackSmart(navigate, "/service");
   };
   const close = () => navigate("/service");
 

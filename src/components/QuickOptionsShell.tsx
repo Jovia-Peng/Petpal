@@ -13,6 +13,7 @@ import {
 } from "@/utils/statusStore";
 import icPlus from "@/assets/images/archive/icon-plus-gray.png";
 import icCheck from "@/assets/images/archive/icon-check.png";
+import { goBackSmart } from "@/utils/backNav";
 
 // 其他可选的记录项（用户点选即加入「今日快速记录 / 首页今日状态」）
 const CANDIDATES: { title: string; unit: string }[] = [
@@ -74,7 +75,7 @@ export default function QuickOptionsShell() {
     <div className="ar-stage">
       <div className="ar-canvas">
         <header className="ar-topbar">
-          <button className="ar-back" onClick={() => navigate(-1)} aria-label="返回">
+          <button className="ar-back" onClick={() => goBackSmart(navigate, "/archive")} aria-label="返回">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M15 18l-6-6 6-6" />
             </svg>

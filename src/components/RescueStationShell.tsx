@@ -15,13 +15,13 @@ import {
 } from "@/utils/roleStore";
 import { getRescueRequests } from "@/utils/rescueStore";
 import { getCurrentUser } from "@/utils/userStore";
+import { goBackSmart } from "@/utils/backNav";
 
 export default function RescueStationShell() {
   const navigate = useNavigate();
   const location = useLocation();
   const goBack = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(from || "/mine");
+    goBackSmart(navigate, "/mine");
   };
 
   const user = getCurrentUser();

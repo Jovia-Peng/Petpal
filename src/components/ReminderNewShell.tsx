@@ -19,6 +19,7 @@ import iconDeworm from "@/assets/images/mine/reminder-deworm.png";
 import iconMedicine from "@/assets/images/mine/reminder-medicine.png";
 import iconCheckup from "@/assets/images/mine/reminder-checkup.png";
 import iconWater from "@/assets/images/mine/reminder-water.png";
+import { goBackSmart } from "@/utils/backNav";
 
 const TYPE_OPTIONS: { type: ReminderType; icon: string }[] = [
   { type: "deworm", icon: iconDeworm },
@@ -55,8 +56,7 @@ export default function ReminderNewShell() {
 
   // 返回：优先来源页 state.from，无历史/深链进入时兜底提醒管理页
   const goBack = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(typeof from === "string" && from ? from : `/reminders?pet=${pet}`);
+    goBackSmart(navigate, "/reminders");
   };
 
   const save = () => {

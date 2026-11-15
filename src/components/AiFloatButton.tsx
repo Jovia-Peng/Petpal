@@ -31,10 +31,19 @@ interface Pos {
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
 
-// 手机列在视口中的横向起点与宽度
+// 内容列在视口中的横向起点与宽度
+// 桌面网页版（≥960px，与 styles/desktop.css 断点一致）：内容区从左侧导航栏右侧开始，宽屏列最多 1040
+const DESKTOP_MIN = 960
+const SIDEBAR_W = 224
+const DESKTOP_CONTENT_W = 1040
 const phoneBounds = () => {
-  const cw = Math.min(PHONE_W, window.innerWidth)
-  const offX = Math.max(0, (window.innerWidth - cw) / 2)
+  const w = window.innerWidth
+  if (w >= DESKTOP_MIN) {
+    const cw = Math.min(DESKTOP_CONTENT_W, w - SIDEBAR_W)
+    return { offX: SIDEBAR_W + (w - SIDEBAR_W - cw) / 2, cw }
+  }
+  const cw = Math.min(PHONE_W, w)
+  const offX = Math.max(0, (w - cw) / 2)
   return { offX, cw }
 }
 

@@ -5,6 +5,7 @@ import { getFavs, toggleFav, addSvcChat } from "@/utils/serviceStore";
 import star from "@/assets/images/service/sv-star-line.png";
 import pin from "@/assets/images/service/sv-pin.png";
 import "@/styles/service.css";
+import { goBackSmart } from "@/utils/backNav";
 
 // 通用服务详情页：项目信息 + 价格 + 预约 + 在线咨询（跳消息聊天）
 // /service/detail?name=<服务名>；从 NEARBY/PLACES 取数据
@@ -18,8 +19,7 @@ export default function ServiceDetailShell() {
   const c = ALL_CARDS.find((x) => x.name === name);
 
   const goBack = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(from || "/service");
+    goBackSmart(navigate, "/service");
   };
 
   // 参数缺失或匹配不到：空态 + 返回入口，不静默回退首条

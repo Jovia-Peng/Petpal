@@ -48,6 +48,7 @@ import icSyringeDark from "@/assets/images/archive/ic-syringe-dark.png";
 import icWave2 from "@/assets/images/archive/ic-wave2-dark.png";
 import icHeartPulse from "@/assets/images/archive/ic-heart-pulse.png";
 import icShieldDark from "@/assets/images/archive/ic-shield-dark.png";
+import { goBackSmart } from "@/utils/backNav";
 
 const TABS = ["概览", "记录", "报告"];
 // 分类筛选动态生成（全部 + 健康记录中出现的类型）
@@ -184,8 +185,7 @@ export default function ArchiveShell() {
 
   // 返回：优先来源页 state.from（仅当为有效路由路径时），否则兜底回首页
   const goBack = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(typeof from === "string" && from.startsWith("/") ? from : "/");
+    goBackSmart(navigate, "/");
   };
 
   // 今日快速记录：与首页「今日状态」共享数据 + 动态记录项（默认+自定义）

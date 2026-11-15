@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate, useSearchParams, useLocation } from 'react-router'
-import { registerUser } from '../utils/userStore'
+import { registerUserAsync } from '../utils/userStore'
 import { scopedKey } from '../utils/accountScoped'
 import {
   ChevronDownIcon,
@@ -41,7 +41,7 @@ export default function RegisterPage() {
     toastTimer.current = window.setTimeout(() => setToast(''), 1800)
   }
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (!nickname.trim()) {
       setError('请填写用户名')
@@ -51,7 +51,7 @@ export default function RegisterPage() {
       setError('两次输入的密码不一致')
       return
     }
-    const res = registerUser({ account, password, nickname })
+    const res = await registerUserAsync({ account, password, nickname })
     if (!res.ok) {
       setError(res.error || '注册失败，请重试')
       return

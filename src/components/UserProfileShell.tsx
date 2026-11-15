@@ -16,6 +16,7 @@ import {
   EMPTY_INTERACTION,
   type Interaction,
 } from "@/utils/communityStore";
+import { goBackSmart } from "@/utils/backNav";
 
 /** 该作者账号的宠物信息行（如「小虎 · 德牧」），账号无宠物档案时为空 */
 function petLineOf(account?: string): string {
@@ -88,8 +89,7 @@ export default function UserProfileShell() {
 
   // 返回：优先来源页 state.from，无历史记录时兜底 /community
   const back = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(typeof from === "string" && from ? from : "/community");
+    goBackSmart(navigate, "/community");
   };
 
   // 聊天参数与 ChatShell 统一使用 ?name=

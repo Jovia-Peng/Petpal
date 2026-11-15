@@ -21,7 +21,9 @@ import {
   type MerchantProfile,
   type ShopProduct,
 } from "@/utils/roleStore";
+import { updateProduct } from "@/utils/productStore";
 import { getCurrentUser } from "@/utils/userStore";
+import { goBackSmart } from "@/utils/backNav";
 
 const PRODUCT_CATS = ["主食", "零食", "用品", "玩具", "保健", "其他"];
 
@@ -35,8 +37,7 @@ export default function MerchantShell() {
   const navigate = useNavigate();
   const location = useLocation();
   const goBack = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(from || "/mine");
+    goBackSmart(navigate, "/mine");
   };
 
   const user = getCurrentUser();
@@ -44,6 +45,8 @@ export default function MerchantShell() {
   const [products, setProducts] = useState<ShopProduct[]>(getMyProducts());
   const [panel, setPanel] = useState<"" | "verify" | "product" | "shop">("");
   const [toast, setToast] = useState("");
+  /** 正在编辑的商品 id；空串表示“发布新商品” */
+  const [editingId, setEditingId] = useState("");
 
   // 表单
   const [form, setForm] = useState({
@@ -155,18 +158,42 @@ export default function MerchantShell() {
     const stock = Number(prod.stock);
     if (!Number.isFinite(price) || price <= 0) return setToast("请填写有效价格");
     if (!Number.isFinite(stock) || stock < 0) return setToast("请填写库存数量");
-    const p = addProduct({
+    const payload = {
       name: prod.name.trim(),
       price,
       stock,
       category: prod.category,
       desc: prod.desc.trim(),
       image: prod.image || undefined,
-    });
+    };
+    if (editingId) {
+      const updated = updateProduct(editingId, payload);
+      if (!updated) return setToast("商品不存在或已删除");
+      setPanel("");
+      setEditingId("");
+      setProd({ name: "", price: "", stock: "", category: PRODUCT_CATS[0], desc: "", image: "" });
+      setToast("商品已保存");
+      return;
+    }
+    const p = addProduct(payload);
     if (!p) return setToast("请先完成商家认证");
     setPanel("");
     setProd({ name: "", price: "", stock: "", category: PRODUCT_CATS[0], desc: "", image: "" });
     setToast("商品已上架");
+  };
+
+  /** 打开编辑面板并预填当前商品 */
+  const openEditProduct = (p: ShopProduct) => {
+    setEditingId(p.id);
+    setProd({
+      name: p.name,
+      price: String(p.price),
+      stock: String(p.stock),
+      category: p.category || PRODUCT_CATS[0],
+      desc: p.desc || "",
+      image: p.image || "",
+    });
+    setPanel("product");
   };
 
   const status = merchant?.status ?? "none";
@@ -270,7 +297,7 @@ export default function MerchantShell() {
               <button className="mc-ghost" onClick={() => navigate("/shop?m=" + encodeURIComponent(user.account || ""))}>
                 预览店铺
               </button>
-              <button className="mc-primary" onClick={() => setPanel("product")}>发布商品</button>
+              <button className="mc-primary" onClick={() => { setEditingId(""); setProd({ name: "", price: "", stock: "", category: PRODUCT_CATS[0], desc: "", image: "" }); setPanel("product"); }}>发布商品</button>
             </div>
 
             <section className="mc-products">
@@ -281,7 +308,7 @@ export default function MerchantShell() {
               {products.length === 0 && (
                 <div className="mc-empty">
                   <p>还没有商品</p>
-                  <button className="mc-link" onClick={() => setPanel("product")}>发布第一件商品</button>
+                  <button className="mc-link" onClick={() => { setEditingId(""); setPanel("product"); }}>发布第一件商品</button>
                 </div>
               )}
               {products.map((p) => (
@@ -300,6 +327,9 @@ export default function MerchantShell() {
                     </div>
                     <p className="mc-prod-meta">¥{p.price} · 库存 {p.stock} · {p.category}</p>
                     <div className="mc-prod-actions">
+                      <button className="mc-link" onClick={() => openEditProduct(p)}>
+                        编辑
+                      </button>
                       <button className="mc-link" onClick={() => { toggleProduct(p.id); setToast(p.status === "on" ? "已下架" : "已上架"); }}>
                         {p.status === "on" ? "下架" : "上架"}
                       </button>
@@ -402,12 +432,12 @@ export default function MerchantShell() {
           </div>
         )}
 
-        {/* 发布商品 */}
+        {/* 发布 / 编辑商品 */}
         {panel === "product" && (
-          <div className="mc-sheet-mask" onClick={() => setPanel("")}>
+          <div className="mc-sheet-mask" onClick={() => { setPanel(""); setEditingId(""); }}>
             <div className="mc-sheet" onClick={(e) => e.stopPropagation()}>
               <div className="mc-sheet-bar" />
-              <h3 className="mc-sheet-title">发布商品</h3>
+              <h3 className="mc-sheet-title">{editingId ? "编辑商品" : "发布商品"}</h3>
               <div className="mc-form">
                 <label className="mc-field">
                   <span>商品名称 *</span>
@@ -450,7 +480,7 @@ export default function MerchantShell() {
                   </div>
                 </div>
               </div>
-              <button className="mc-primary mc-sheet-submit" onClick={submitProduct}>上架商品</button>
+              <button className="mc-primary mc-sheet-submit" onClick={submitProduct}>{editingId ? "保存修改" : "上架商品"}</button>
             </div>
           </div>
         )}

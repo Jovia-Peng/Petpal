@@ -2,6 +2,7 @@ import { useState, useRef, type SyntheticEvent } from "react";
 import { useNavigate, useSearchParams, useLocation } from "react-router";
 import { ARTICLES } from "@/utils/scienceData";
 import "@/styles/science.css";
+import { goBackSmart } from "@/utils/backNav";
 
 // 科普文章详情页（参考小红书布局：顶部大图一次一张、手势滑动轮播，下方标题与正文）
 export default function ScienceDetailShell() {
@@ -19,8 +20,7 @@ export default function ScienceDetailShell() {
 
   // 返回：优先来源页 state.from，无历史/深链进入时兜底科普列表
   const goBack = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(typeof from === "string" && from ? from : "/science");
+    goBackSmart(navigate, "/science");
   };
 
   // 参数无效：展示「内容不存在」空态 + 返回列表入口，不回退首条

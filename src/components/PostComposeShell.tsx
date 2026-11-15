@@ -11,6 +11,7 @@ import mineAvatar from "@/assets/images/mine/mine-avatar.jpg";
 import { saveMyPost, type ComposePost } from "@/utils/publishStore";
 import { getPets, getCurrentPet } from "@/utils/petStore";
 import { getCurrentUser } from "@/utils/userStore";
+import { goBackSmart } from "@/utils/backNav";
 import "@/styles/compose.css";
 
 // 发布动态三种类型（Frame372721 日常分享 / 372889 求助 / 372964 领养公益）
@@ -152,7 +153,7 @@ export default function PostComposeShell() {
           <button
             className="cp-back"
             aria-label="返回"
-            onClick={() => navigate("/community")}
+            onClick={() => goBackSmart(navigate, "/community")}
           >
             <svg
               viewBox="0 0 24 24"

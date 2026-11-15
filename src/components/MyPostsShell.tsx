@@ -6,6 +6,7 @@ import { getMyPosts } from "@/utils/publishStore";
 import { getCurrentUser } from "@/utils/userStore";
 import { getFollows, getInteractions } from "@/utils/communityStore";
 import type { Post } from "@/utils/communityData";
+import { goBackSmart } from "@/utils/backNav";
 
 // 聚合"我发过的评论"：读取当前账号的社区互动数据（petpal-community-interactions:<账号>）
 // 每条帖子下的 comments 汇聚成列表，关联到原帖作者。
@@ -91,8 +92,7 @@ export default function MyPostsShell() {
 
   // 返回兜底：有来源页用来源页，无历史记录时固定回我的页
   const goBack = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(from || "/mine");
+    goBackSmart(navigate, "/mine");
   };
 
   const emptyPosts = (

@@ -9,6 +9,7 @@ import {
   saveAddress,
   removeAddress,
 } from "@/utils/addressStore";
+import { goBackSmart } from "@/utils/backNav";
 
 type FormState = {
   tag: string;
@@ -94,7 +95,7 @@ export default function AddressEditShell() {
     <div className="sv-stage">
       <div className="sv-canvas pe-canvas">
         <header className="pe-head">
-          <button className="pe-back" onClick={() => navigate("/mine/address")} aria-label="返回">
+          <button className="pe-back" onClick={() => goBackSmart(navigate, "/mine/address")} aria-label="返回">
             <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
               <path d="M15 6l-6 6 6 6" />
             </svg>

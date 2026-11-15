@@ -1,0 +1,146 @@
+/* ============================================================
+   移动端 / 全端统一滚动与视口修复
+   桌面端 406px 手机列保持不变；手机浏览器里每页都能整页上下滑动
+   ============================================================ */
+
+/* 1. 视口高度：优先动态视口（100dvh），避免手机浏览器地址栏 / 工具栏
+      把页面底部（底部操作条、Tab 栏）整块裁掉 */
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+}
+
+body {
+  width: 100%;
+  overflow: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+@supports (height: 100dvh) {
+  html,
+  body,
+  #root {
+    height: 100dvh;
+  }
+}
+
+/* 2. 所有全屏舞台紧跟视口高度 */
+.sv-stage,
+.cm-stage,
+.pd-stage,
+.ar-stage,
+.cp-stage,
+.ss-stage,
+.sci-stage,
+.home-stage,
+.hpc-stage,
+.paipai-stage {
+  height: 100%;
+  max-height: 100%;
+}
+
+@supports (height: 100dvh) {
+  .sv-stage,
+  .cm-stage,
+  .pd-stage,
+  .ar-stage,
+  .cp-stage,
+  .ss-stage,
+  .sci-stage,
+  .home-stage,
+  .hpc-stage,
+  .paipai-stage {
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+}
+
+/* 3. 手机列容器：内容一超出就能自己纵向滚动
+      原来多数页面是 overflow: hidden，手机屏窄、内容一长就被裁住，完全滑不动。
+      本来就有内层滚动区（.sv-content 等）的页面不受影响——内层高度已占满，
+      外层不会额外产生滚动。 */
+.sv-canvas,
+.cm-canvas,
+.ss-canvas,
+.mine-canvas,
+.svs-canvas,
+.pdp-canvas,
+.ar-canvas,
+.paipai-canvas,
+.cp-canvas,
+.home-canvas,
+.pd-canvas,
+.sci-canvas,
+.msg-canvas,
+.chat-canvas,
+.mc-canvas,
+.pv-canvas,
+.rsb-canvas,
+.ad-canvas,
+.mp-canvas,
+.ord-canvas,
+.pe-canvas,
+.rm-canvas,
+.set-canvas,
+.simple-canvas,
+.pf-canvas {
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+}
+
+/* 4. 窄屏兜底：宽度统一用 100%，避开 100vw 在移动端留出的横向滚动条 */
+@media (max-width: 480px) {
+
+  .sv-canvas,
+  .cm-canvas,
+  .ss-canvas,
+  .mine-canvas,
+  .svs-canvas,
+  .pdp-canvas,
+  .ar-canvas,
+  .paipai-canvas,
+  .cp-canvas,
+  .home-canvas,
+  .pd-canvas,
+  .sci-canvas,
+  .msg-canvas,
+  .chat-canvas,
+  .mc-canvas,
+  .pv-canvas,
+  .rsb-canvas,
+  .ad-canvas,
+  .mp-canvas,
+  .ord-canvas,
+  .pe-canvas,
+  .rm-canvas,
+  .set-canvas,
+  .simple-canvas,
+  .pf-canvas {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* 底部固定操作条避开 iPhone 底部手势横条 */
+  .pv-bar,
+  .ap-bar,
+  .pdp-footer,
+  .mc-footer {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* 有底部固定条的服务者详情页：内容末尾留出足够空间，滚到最底不被条挡住 */
+  .pv-canvas {
+    padding-bottom: calc(30px + 76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* 图片不撑破手机列 */
+  img,
+  video {
+    max-width: 100%;
+  }
+}

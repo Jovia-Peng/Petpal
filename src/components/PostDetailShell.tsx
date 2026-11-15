@@ -21,6 +21,7 @@ import { getAllPosts } from "@/utils/publishStore";
 import icComment from "@/assets/images/community/ic-comment.png";
 import favStar from "@/assets/images/community/fav-star.png";
 import "@/styles/community.css";
+import { goBackSmart } from "@/utils/backNav";
 
 // 社区帖子详情页（参考小红书布局：顶部图片一次一张左右滑动轮播，下方作者、正文与互动）
 export default function PostDetailShell() {
@@ -71,8 +72,7 @@ export default function PostDetailShell() {
 
   // 返回：优先来源页 state.from，无历史记录时兜底 /community
   const back = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(typeof from === "string" && from ? from : "/community");
+    goBackSmart(navigate, "/community");
   };
 
   const images = post && Array.isArray(post.images) ? post.images : [];

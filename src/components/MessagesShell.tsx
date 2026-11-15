@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from "react-router";
 import "./../styles/messages.css";
 import { getSvcChats } from "@/utils/serviceStore";
 import { getChats, markChatRead, togglePin, removeChat } from "@/utils/chatStore";
+import { goBackSmart } from "@/utils/backNav";
 
 const ACTION_W = 136; // 左滑露出的操作区宽度（置顶 + 删除）
 
@@ -23,8 +24,7 @@ export default function MessagesShell() {
 
   // 返回兜底：有来源页用来源页，无历史记录时固定回我的页
   const goBack = () => {
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(from || "/mine");
+    goBackSmart(navigate, "/mine");
   };
 
   const onTouchStart = (e: React.TouchEvent) => {
