@@ -286,3 +286,38 @@ export function logoutUser() {
   localStorage.removeItem(AUTH_USER_KEY);
   localStorage.removeItem(AUTH_LEGACY);
 }
+
+/* ---------------- 演示入口（作品集跳转，免注册直达） ---------------- */
+
+export const DEMO_ACCOUNT = "demo";
+const DEMO_PASSWORD = "demo1234";
+const DEMO_NICKNAME = "Jovia";
+
+/**
+ * 「系统演示」入口：地址带 ?demo=1 且当前没有登录态时，建一个本地演示账号并写入登录态，
+ * 直接进入首页，不再被路由守卫拦到登录 / 注册页。
+ * 已有登录态不覆盖；演示账号也可在「我的」里退出登录，之后照常注册自己的账号。
+ */
+export function ensureDemoSession(): CurrentUser | null {
+  const current = getCurrentUser();
+  if (current) return current;
+  // 配了 Supabase 时登录态归云端管，不在本地伪造
+  if (REMOTE_ENABLED) return null;
+
+  const users = readUsers();
+  let account = users.find((u) => u.account === DEMO_ACCOUNT);
+  if (!account) {
+    account = {
+      account: DEMO_ACCOUNT,
+      password: DEMO_PASSWORD,
+      nickname: DEMO_NICKNAME,
+      avatar: DEFAULT_AVATAR,
+      createdAt: Date.now(),
+    };
+    users.push(account);
+    saveUsers(users);
+  }
+  const cur = toCurrentUser(account);
+  writeAuth(cur);
+  return cur;
+}

@@ -197,6 +197,23 @@ export function petAge(pet?: Pet | null): string {
   return pet.age || "";
 }
 
+/**
+ * 演示账号首次进入时补一份示例宠物，避免「系统演示」打开就是空首页。
+ * 只写当前账号自己的 key，且仅在该 key 不存在时写一次，
+ * 用户之后新建 / 删除宠物不会被重置。
+ */
+export function seedDemoPets(): void {
+  try {
+    const acc = currentAccount();
+    if (!acc || acc === "guest") return;
+    if (localStorage.getItem(petsKey()) !== null) return;
+    localStorage.setItem(petsKey(), JSON.stringify(DEFAULTS));
+    localStorage.setItem(curKey(), DEFAULTS[0].id);
+  } catch {
+    /* 存储不可用时忽略 */
+  }
+}
+
 export function getPets(): Pet[] {
   migrateLegacyPets();
   try {
